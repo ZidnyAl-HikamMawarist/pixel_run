@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pixel Runner - Game HTML CSS JavaScript</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: white;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .game-container {
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 200, 255, 0.3);
+            border: 2px solid #00ccff;
+        }
+
+        h1 {
+            color: #00ff9d;
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 15px #00ff9d;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #80d4ff;
+            font-size: 1.2rem;
+            margin-bottom: 25px;
+        }
+
+        .game-area {
+            position: relative;
+            margin: 20px auto;
+        }
+
+        canvas {
+            display: block;
+            border: 4px solid #0f3460;
+            background: #0a0a1a;
+            border-radius: 12px;
+            box-shadow: 0 0 30px rgba(0, 180, 255, 0.5);
+            margin: 0 auto;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0, 40, 80, 0.5);
+            border-radius: 12px;
+            border: 1px solid #0088cc;
+        }
+
+        .stats {
+            text-align: left;
+        }
+
+        .stat-item {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .score {
+            color: #ffcc00;
+            font-weight: bold;
+            font-size: 1.8rem;
+        }
+
+        .high-score {
+            color: #00ff9d;
+        }
+
+        .level {
+            color: #ff6666;
+        }
+
+        .controls-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(to bottom, #00b4d8, #0077b6);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-width: 180px;
+            box-shadow: 0 5px 15px rgba(0, 116, 217, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: linear-gradient(to bottom, #00ccff, #0099cc);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 150, 255, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #pauseBtn {
+            background: linear-gradient(to bottom, #ffaa00, #ff7700);
+        }
+
+        #pauseBtn:hover {
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+        }
+
+        .instructions {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(0, 30, 60, 0.5);
+            border-radius: 12px;
+            text-align: left;
+            border-left: 4px solid #00ff9d;
+        }
+
+        .instructions h3 {
+            color: #80d4ff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ul {
+            list-style-type: none;
+            padding-left: 10px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .instructions li:before {
+            content: "▶";
+            color: #00ff9d;
+            position: absolute;
+            left: 0;
+        }
+
+        .key {
+            display: inline-block;
+            padding: 3px 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #00ccff;
+            border-radius: 5px;
+            font-family: monospace;
+            margin: 0 5px;
+        }
+
+        .game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid #ff5555;
+            z-index: 10;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        .game-over h2 {
+            color: #ff5555;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .final-score {
+            font-size: 2rem;
+            color: #ffcc00;
+            margin: 20px 0;
+        }
+
+        .mobile-controls {
+            display: none;
+            margin-top: 20px;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .mobile-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(0, 180, 216, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            user-select: none;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .stats {
+                text-align: center;
+            }
+            
+            canvas {
+                width: 100%;
+                height: auto;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>PIXEL RUNNER</h1>
+        <p class="subtitle">Lompati rintangan dan raih skor tertinggi!</p>
+        
+        <div class="game-area">
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+            
+            <div class="game-over" id="gameOverScreen">
+                <h2>GAME OVER</h2>
+                <p class="final-score">Skor Akhir: <span id="finalScore">0</span></p>
+                <p class="final-score">High Score: <span id="finalHighScore">0</span></p>
+                <button id="restartBtn">MAIN LAGI</button>
+            </div>
+        </div>
+        
+        <div class="mobile-controls">
+            <div class="mobile-btn" id="mobileJump">↑</div>
+        </div>
+        
+        <div class="controls">
+            <div class="stats">
+                <div class="stat-item">Skor: <span class="score" id="score">0</span></div>
+                <div class="stat-item">High Score: <span class="high-score" id="highScore">0</span></div>
+                <div class="stat-item">Level: <span class="level" id="level">1</span></div>
+                <div class="stat-item">Kecepatan: <span id="speed">5</span></div>
+            </div>
+            
+            <div class="controls-buttons">
+                <button id="startBtn">MULAI GAME</button>
+                <button id="pauseBtn">JEDA</button>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h3>CARA BERMAIN:</h3>
+            <ul>
+                <li>Tekan <span class="key">SPACEBAR</span> atau <span class="key">KLIK</span> untuk melompat</li>
+                <li>Hindari rintangan berwarna merah</li>
+                <li>Kumpulkan koin kuning untuk bonus skor</li>
+                <li>Kecepatan akan meningkat setiap 10 poin</li>
+                <li>Bertahan hidup selama mungkin!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // ===================== KONFIGURASI GAME =====================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const levelElement = document.getElementById('level');
+        const speedElement = document.getElementById('speed');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const finalScoreElement = document.getElementById('finalScore');
+        const finalHighScoreElement = document.getElementById('finalHighScore');
+        const restartBtn = document.getElementById('restartBtn');
+        const mobileJumpBtn = document.getElementById('mobileJump');
+        
+        // ===================== VARIABEL GAME =====================
+        let gameRunning = false;
+        let gamePaused = false;
+        let animationId;
+        let score = 0;
+        let highScore = localStorage.getItem('pixelRunnerHighScore') || 0;
+        let level = 1;
+        let gameSpeed = 5;
+        
+        // ===================== OBJEK PEMAIN =====================
+        const player = {
+            x: 80,
+            y: 300,
+            width: 35,
+            height: 60,
+            dy: 0,
+            jumping: false,
+            color: '#00ff9d',
+            draw() {
+                // Badan karakter
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Mata
+                ctx.fillStyle = '#000';
+                ctx.fillRect(this.x + 25, this.y + 15, 8, 8);
+                
+                // Senyum
+                ctx.beginPath();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 3;
+                ctx.arc(this.x + 20, this.y + 35, 10, 0.2, 0.8 * Math.PI);
+                ctx.stroke();
+                
+                // Efek glow
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 15;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                ctx.shadowBlur = 0;
+            }
+        };
+        
+        // ===================== OBJEK RINTANGAN =====================
+        let obstacles = [];
+        
+        class Obstacle {
+            constructor() {
+                this.width = 20 + Math.random() * 30;
+                this.height = 40 + Math.random() * 60;
+                this.x = canvas.width;
+                this.y = canvas.height - this.height - 20;
+                this.color = '#ff5555';
+                this.speed = gameSpeed;
+                this.type = Math.random() > 0.7 ? 'double' : 'single';
+            }
+            
+            draw() {
+                // Efek glow
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 10;
+                
+                // Rintangan utama
+                ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.width, this.height);
+                
+                // Pola pada rintangan
+                ctx.fillStyle = '#ff0000';
+                for (let i = 0; i < this.height; i += 15) {
+                    ctx.fillRect(this.x + 5, this.y + i, this.width - 10, 5);
+                }
+                
+                ctx.shadowBlur = 0;
+                
+                // Jika double obstacle, buat yang lebih kecil di atasnya
+                if (this.type === 'double' && this.height > 60) {
+                    const smallHeight = 30 + Math.random() * 30;
+                    ctx.fillStyle = '#ff3333';
+                    ctx.fillRect(this.x - 10, this.y - smallHeight, this.width + 20, smallHeight);
+                }
+            }
+            
+            update() {
+                this.x -= this.speed;
+                this.speed = gameSpeed; // Update kecepatan sesuai game
+            }
+        }
+        
+        // ===================== OBJEK KOIN =====================
+        let coins = [];
+        
+        class Coin {
+            constructor() {
+                this.x = canvas.width;
+                this.y = 150 + Math.random() * 200;
+                this.radius = 12;
+                this.color = '#ffcc00';
+                this.collected = false;
+                this.speed = gameSpeed;
+                this.floatOffset = Math.random() * Math.PI * 2;
+            }
+            
+            draw() {
+                if (this.collected) return;
+                
+                // Efek glow
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 15;
+                
+                // Koin
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y + Math.sin(Date.now() / 200 + this.floatOffset) * 5, this.radius, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Detail koin
+                ctx.fillStyle = '#ffaa00';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y + Math.sin(Date.now() / 200 + this.floatOffset) * 5, this.radius * 0.6, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Kilau
+                ctx.fillStyle = '#ffff99';
+                ctx.beginPath();
+                ctx.arc(this.x - this.radius * 0.3, this.y - this.radius * 0.3 + Math.sin(Date.now() / 200 + this.floatOffset) * 5, this.radius * 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.shadowBlur = 0;
+            }
+            
+            update() {
+                this.x -= this.speed;
+                this.speed = gameSpeed;
+            }
+        }
+        
+        // ===================== LATAR BELAKANG =====================
+        const background = {
+            layers: [],
+            init() {
+                // Buat 3 layer parallax
+                for (let i = 0; i < 3; i++) {
+                    this.layers.push({
+                        x: 0,
+                        speed: gameSpeed * (0.2 + i * 0.3),
+                        color: i === 0 ? '#0a0a1a' : i === 1 ? '#111133' : '#1a1a44'
+                    });
+                }
+            },
+            
+            draw() {
+                // Layer paling belakang (langit)
+                ctx.fillStyle = '#0a0a1a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Bintang
+                ctx.fillStyle = '#ffffff';
+                for (let i = 0; i < 50; i++) {
+                    const x = (i * 40 + Date.now() / 50) % canvas.width;
+                    const y = (i * 13) % canvas.height;
+                    const size = (i % 3) + 1;
+                    ctx.fillRect(x, y, size, size);
+                }
+                
+                // Lantai
+                ctx.fillStyle = '#222244';
+                ctx.fillRect(0, canvas.height - 20, canvas.width, 20);
+                
+                // Pola lantai
+                ctx.fillStyle = '#333366';
+                for (let i = 0; i < canvas.width; i += 40) {
+                    ctx.fillRect(i, canvas.height - 20, 20, 5);
+                }
+            }
+        };
+        
+        // ===================== FUNGSI GAME =====================
+        function initGame() {
+            player.y = 300;
+            player.dy = 0;
+            player.jumping = false;
+            
+            obstacles = [];
+            coins = [];
+            
+            score = 0;
+            level = 1;
+            gameSpeed = 5;
+            
+            scoreElement.textContent = score;
+            levelElement.textContent = level;
+            speedElement.textContent = gameSpeed;
+            highScoreElement.textContent = highScore;
+            
+            gameOverScreen.style.display = 'none';
+            
+            background.init();
+        }
+        
+        function spawnObstacle() {
+            if (!gameRunning || gamePaused) return;
+            
+            // Spawn obstacle dengan probabilitas 3%
+            if (Math.random() < 0.03) {
+                obstacles.push(new Obstacle());
+            }
+            
+            // Spawn coin dengan probabilitas 2%
+            if (Math.random() < 0.02) {
+                coins.push(new Coin());
+            }
+        }
+        
+        function updateGame() {
+            if (!gameRunning || gamePaused) return;
+            
+            // Update player (gravitasi)
+            player.y += player.dy;
+            
+            if (player.y < 300) {
+                player.dy += 0.5; // Gravitasi
+            } else {
+                player.y = 300; // Kembali ke tanah
+                player.jumping = false;
+                player.dy = 0;
+            }
+            
+            // Update obstacles
+            obstacles.forEach((obstacle, index) => {
+                obstacle.update();
+                
+                // Hapus obstacle yang sudah lewat
+                if (obstacle.x + obstacle.width < 0) {
+                    obstacles.splice(index, 1);
+                }
+                
+                // Deteksi tabrakan dengan player
+                if (player.x < obstacle.x + obstacle.width &&
+                    player.x + player.width > obstacle.x &&
+                    player.y < obstacle.y + obstacle.height &&
+                    player.y + player.height > obstacle.y) {
+                    gameOver();
+                }
+            });
+            
+            // Update coins
+            coins.forEach((coin, index) => {
+                coin.update();
+                
+                // Hapus coin yang sudah lewat
+                if (coin.x + coin.radius < 0) {
+                    coins.splice(index, 1);
+                }
+                
+                // Deteksi pengambilan coin
+                if (!coin.collected) {
+                    const distance = Math.sqrt(
+                        Math.pow(player.x + player.width/2 - coin.x, 2) + 
+                        Math.pow(player.y + player.height/2 - coin.y, 2)
+                    );
+                    
+                    if (distance < player.width/2 + coin.radius) {
+                        coin.collected = true;
+                        score += 10; // Bonus 10 poin untuk coin
+                        scoreElement.textContent = score;
+                        coins.splice(index, 1);
+                    }
+                }
+            });
+            
+            // Tingkatkan level setiap 10 poin
+            const newLevel = Math.floor(score / 10) + 1;
+            if (newLevel > level) {
+                level = newLevel;
+                levelElement.textContent = level;
+                gameSpeed = 5 + level; // Tambah kecepatan
+                speedElement.textContent = gameSpeed;
+            }
+            
+            // Update high score
+            if (score > highScore) {
+                highScore = score;
+                highScoreElement.textContent = highScore;
+                localStorage.setItem('pixelRunnerHighScore', highScore);
+            }
+        }
+        
+        function drawGame() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Gambar background
+            background.draw();
+            
+            // Gambar coins
+            coins.forEach(coin => coin.draw());
+            
+            // Gambar obstacles
+            obstacles.forEach(obstacle => obstacle.draw());
+            
+            // Gambar player
+            player.draw();
+            
+            // Gambar skor di layar
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '20px Arial';
+            ctx.fillText(`SKOR: ${score}`, 20, 30);
+            ctx.fillText(`LEVEL: ${level}`, 20, 60);
+            
+            // Jika game paused, tampilkan teks "PAUSED"
+            if (gamePaused) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 60px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('PAUSED', canvas.width/2, canvas.height/2);
+                ctx.font = '24px Arial';
+                ctx.fillText('Tekan "JEDA" untuk lanjut', canvas.width/2, canvas.height/2 + 50);
+                ctx.textAlign = 'left';
+            }
+        }
+        
+        function gameLoop() {
+            spawnObstacle();
+            updateGame();
+            drawGame();
+            
+            if (gameRunning) {
+                animationId = requestAnimationFrame(gameLoop);
+            }
+        }
+        
+        function gameOver() {
+            gameRunning = false;
+            finalScoreElement.textContent = score;
+            finalHighScoreElement.textContent = highScore;
+            gameOverScreen.style.display = 'block';
+            cancelAnimationFrame(animationId);
+        }
+        
+        function startGame() {
+            if (!gameRunning) {
+                initGame();
+                gameRunning = true;
+                gamePaused = false;
+                startBtn.textContent = 'RESTART';
+                gameLoop();
+            }
+        }
+        
+        function pauseGame() {
+            if (!gameRunning) return;
+            
+            gamePaused = !gamePaused;
+            pauseBtn.textContent = gamePaused ? 'LANJUT' : 'JEDA';
+            
+            if (!gamePaused) {
+                gameLoop();
+            }
+        }
+        
+        function jump() {
+            if (!gameRunning || gamePaused || player.jumping) return;
+            
+            player.dy = -14; // Lompat
+            player.jumping = true;
+        }
+        
+        // ===================== EVENT LISTENERS =====================
+        startBtn.addEventListener('click', startGame);
+        
+        pauseBtn.addEventListener('click', pauseGame);
+        
+        restartBtn.addEventListener('click', startGame);
+        
+        mobileJumpBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            jump();
+        });
+        
+        mobileJumpBtn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            jump();
+        });
+        
+        // Kontrol keyboard
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();
+                jump();
+            }
+            
+            if (e.code === 'Enter') {
+                if (!gameRunning) {
+                    startGame();
+                }
+            }
+            
+            if (e.code === 'Escape' || e.code === 'KeyP') {
+                pauseGame();
+            }
+        });
+        
+        // Kontrol klik mouse
+        canvas.addEventListener('click', (e) => {
+            jump();
+        });
+        
+        // ===================== INISIALISASI =====================
+        // Set high score dari localStorage
+        highScoreElement.textContent = highScore;
+        
+        // Mulai dengan game dalam keadaan siap
+        initGame();
+        drawGame();
+        
+        // Tampilkan instruksi di console
+        console.log('=== PIXEL RUNNER GAME ===');
+        console.log('Kontrol:');
+        console.log('- SPACEBAR / KLIK: Lompat');
+        console.log('- ENTER: Mulai/Restart game');
+        console.log('- P / ESC: Pause/Unpause');
+        console.log('=========================');
+    </script>
+</body>
+</html>
